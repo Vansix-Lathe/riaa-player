@@ -128,18 +128,25 @@ canvas{width:100%;display:block;border-radius:10px;background:rgba(255,255,255,0
     <button class="resetbtn" id="btnResetHpf" data-en="Reset HPF" data-jp="HPFリセット">Reset HPF</button>
   </div>
   <div class="card">
+    <p class="sec" data-en="High Boost (High Shelf)" data-jp="高域ブースト（ハイシェルフ）" style="margin-bottom:10px;">High Boost (High Shelf)</p>
+    <div class="slider-row"><label data-en="HF Gain (dB)" data-jp="ゲイン(dB)">HF Gain (dB)</label><input type="range" id="hfG" min="-12" max="12" step="0.5" value="0"><input type="number" class="val numbox" id="hfGVal" data-for="hfG" min="-12" max="12" step="0.5" inputmode="decimal"></div>
+    <div class="slider-row"><label data-en="HF Start (Hz)" data-jp="開始周波数(Hz)">HF Start (Hz)</label><input type="range" id="hfF" min="1000" max="16000" step="100" value="6000"><input type="number" class="val numbox" id="hfFVal" data-for="hfF" min="1000" max="16000" step="100" inputmode="decimal"></div>
+    <p class="clip-note" data-en="Raises (or lowers) everything above the start frequency by the set gain. 0 dB = off. Boosting highs raises peaks, so watch LIMIT." data-jp="開始周波数より上の帯域を設定したゲイン分だけ持ち上げます（マイナスで下げることも可）。0dB＝オフ。高域を上げるとピークも上がるのでLIMIT表示に注意。">Raises (or lowers) everything above the start frequency by the set gain. 0 dB = off. Boosting highs raises peaks, so watch LIMIT.</p>
+    <button class="resetbtn" id="btnResetHf" data-en="Reset High Boost" data-jp="高域ブーストをリセット">Reset High Boost</button>
+  </div>
+  <div class="card">
     <p class="sec" data-en="Presets" data-jp="プリセット" style="margin-bottom:10px;">Presets</p>
     <div class="preset-row"><input type="text" id="presetName" placeholder="Name / 名前" maxlength="40" autocomplete="off"><button class="btn" id="btnPresetSave" data-en="Save" data-jp="保存">Save</button></div>
     <div class="preset-row"><select id="presetSel"></select><button class="btn" id="btnPresetLoad" data-en="Load" data-jp="呼出">Load</button><button class="btn" id="btnPresetDel" data-en="Delete" data-jp="削除">Delete</button></div>
     <div class="preset-msg" id="presetMsg"></div>
-    <p class="clip-note" data-en="Saves Volume (master / L / R), level normalize, T1–T3 and HPF. Stored in this browser on this device." data-jp="音量（共通/L/R）・音量自動補正・T1〜T3・HPF を保存します。この端末のこのブラウザ内に保存されます。">Saves Volume (master / L / R), level normalize, T1–T3 and HPF. Stored in this browser on this device.</p>
+    <p class="clip-note" data-en="Saves Volume (master / L / R), level normalize, T1–T3, HPF and High Boost. Stored in this browser on this device." data-jp="音量（共通/L/R）・音量自動補正・T1〜T3・HPF・高域ブースト を保存します。この端末のこのブラウザ内に保存されます。">Saves Volume (master / L / R), level normalize, T1–T3, HPF and High Boost. Stored in this browser on this device.</p>
   </div>
   <div class="card">
     <p class="sec" data-en="RIAA Curve" data-jp="RIAAカーブ表示" style="margin-bottom:8px;">RIAA Curve</p>
     <canvas id="curve" height="200"></canvas>
   </div>
   <p class="hint" data-en="Standard inverse RIAA (T1=3180µs / T2=318µs / T3=75µs) applied via Web Audio API IIR filter. Vansix exciter prototype validation tool." data-jp="標準RIAA逆カーブをリアルタイム適用。Vansixエキサイタープロトタイプ検証用。">Standard inverse RIAA applied via Web Audio API IIR filter. Vansix exciter prototype validation tool.</p>
-  <p class="hint" style="text-align:center;opacity:.55;">Build v38</p>
+  <p class="hint" style="text-align:center;opacity:.55;">Build v39</p>
 </div>
 <script>
 // ── i18n ──────────────────────────────────────────────────────
@@ -206,6 +213,7 @@ let audioBuffer=null;    // Decoded PCM — tied to current audioCtx on iOS
 let fileBuffer=null;     // Original ArrayBuffer — survives AudioContext recreation
 let fileName='';
 let gainLNode=null,gainRNode=null,chSplit=null,chMerge=null;
+let hfNode=null;
 let srcNode=null,gainNode=null,iirNode=null,hpfNode=null,limiterNode=null,splitter=null,anlL=null,anlR=null;
 
 // ── Keep screen on while playing ──
@@ -476,6 +484,7 @@ function doPlay(fromPos){
   iirNode=audioCtx.createIIRFilter(c.ff,c.fb);
   hpfNode=audioCtx.createBiquadFilter();
   hpfNode.type='highpass'; hpfNode.frequency.value=p.hpf; hpfNode.Q.value=p.hpfQ;
+  hfNode=audioCtx.createBiquadFilter(); hfNode.type='highshelf'; hfNode.frequency.value=p.hfF; hfNode.gain.value=p.hfG;
   gainNode=audioCtx.createGain(); gainNode.gain.value=volGain(p.gain);
   // force 2ch so mono sources are upmixed to L=R before the per-channel trims
   gainNode.channelCount=2; gainNode.channelCountMode='explicit'; gainNode.channelInterpretation='speakers';
@@ -494,7 +503,7 @@ function doPlay(fromPos){
   anlR=audioCtx.createAnalyser(); anlR.fftSize=2048;
   srcNode=audioCtx.createBufferSource(); srcNode.buffer=audioBuffer;
   srcNode.connect(iirNode);
-  iirNode.connect(hpfNode); hpfNode.connect(gainNode);
+  iirNode.connect(hpfNode); hpfNode.connect(hfNode); hfNode.connect(gainNode);
   gainNode.connect(chSplit);
   chSplit.connect(gainLNode,0); chSplit.connect(gainRNode,1);
   gainLNode.connect(chMerge,0,0); gainRNode.connect(chMerge,0,1);
@@ -566,7 +575,7 @@ function updateVU(){
 function loop(){if(!isPlaying)return;if(!isSeeking&&audioBuffer)updateSeekUI(Math.min(currentPos()/audioBuffer.duration,1));updateVU();animId=requestAnimationFrame(loop);}
 
 // ── RIAA curve ────────────────────────────────────────────────
-function getParams(){return{gain:parseFloat(document.getElementById('gain').value),gainL:parseFloat(document.getElementById('gainL').value),gainR:parseFloat(document.getElementById('gainR').value),t1:parseFloat(document.getElementById('t1').value)*1e-6,t2:parseFloat(document.getElementById('t2').value)*1e-6,t3:parseFloat(document.getElementById('t3').value)*1e-6,hpf:parseFloat(document.getElementById('hpf').value),hpfQ:parseFloat(document.getElementById('hpfQ').value)};}
+function getParams(){return{hfF:parseFloat(document.getElementById('hfF').value),hfG:parseFloat(document.getElementById('hfG').value),gain:parseFloat(document.getElementById('gain').value),gainL:parseFloat(document.getElementById('gainL').value),gainR:parseFloat(document.getElementById('gainR').value),t1:parseFloat(document.getElementById('t1').value)*1e-6,t2:parseFloat(document.getElementById('t2').value)*1e-6,t3:parseFloat(document.getElementById('t3').value)*1e-6,hpf:parseFloat(document.getElementById('hpf').value),hpfQ:parseFloat(document.getElementById('hpfQ').value)};}
 function buildCoeffs(t1,t2,t3,sr){const k=2*sr,w1=2*Math.PI/t1,w2=2*Math.PI/t2,w3=2*Math.PI/t3,b0=(k+w1)*(k+w3),b1=(-(k+w1)*(k-w3)-(k-w1)*(k+w3)),b2=(k-w1)*(k-w3),a0=(k+w2)*(k+w3),a1=(-(k+w2)*(k-w3)-(k-w2)*(k+w3)),a2=(k-w2)*(k-w3);return{ff:[b0/a0,b1/a0,b2/a0],fb:[1,a1/a0,a2/a0]};}
 function drawCurve(){
   const p=getParams(),cv=document.getElementById('curve'),dpr=window.devicePixelRatio||1;
@@ -588,22 +597,34 @@ function drawCurve(){
   const hpfF=p.hpf,hpfQ=p.hpfQ;
   function hpfGain(f){const w=2*Math.PI*f,w0=2*Math.PI*hpfF,r=w/w0;return(r*r)/Math.sqrt(Math.pow(r*r-1,2)+Math.pow(r/hpfQ,2));}
   // Combined curve (orange): inverse RIAA + HPF
-  const combined=freqs.map((f,i)=>gains[i]+20*Math.log10(Math.max(hpfGain(f),1e-10)));
+  // High shelf (RBJ, S=1) magnitude
+  function shelfDb(f){
+    if(!p.hfG) return 0;
+    const A=Math.pow(10,p.hfG/40),w0=2*Math.PI*p.hfF/48000,cw=Math.cos(w0),al=Math.sin(w0)/2*Math.SQRT2,sA=2*Math.sqrt(A)*al;
+    const b0=A*((A+1)+(A-1)*cw+sA),b1=-2*A*((A-1)+(A+1)*cw),b2=A*((A+1)+(A-1)*cw-sA);
+    const a0=(A+1)-(A-1)*cw+sA,a1=2*((A-1)-(A+1)*cw),a2=(A+1)-(A-1)*cw-sA;
+    const w=2*Math.PI*f/48000,c1=Math.cos(w),s1=Math.sin(w),c2=Math.cos(2*w),s2=Math.sin(2*w);
+    const nr=b0+b1*c1+b2*c2,ni=-(b1*s1+b2*s2),dr=a0+a1*c1+a2*c2,di=-(a1*s1+a2*s2);
+    return 10*Math.log10((nr*nr+ni*ni)/(dr*dr+di*di));
+  }
+  const combined=freqs.map((f,i)=>gains[i]+20*Math.log10(Math.max(hpfGain(f),1e-10))+shelfDb(f));
   ctx.beginPath();ctx.strokeStyle='#f5a623';ctx.lineWidth=2*dpr;ctx.setLineDash([6*dpr,3*dpr]);
   freqs.forEach((f,i)=>{const x=xP(f),y=yP(combined[i]);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
   ctx.stroke();ctx.setLineDash([]);
   // Legend
   ctx.font=(10*dpr)+'px -apple-system';ctx.textAlign='left';
   ctx.fillStyle='#4a9eff';ctx.fillText('Inv.RIAA',pad.l+4*dpr,pad.t+14*dpr);
-  ctx.fillStyle='#f5a623';ctx.fillText('+ HPF',(pad.l+60*dpr),pad.t+14*dpr);
+  ctx.fillStyle='#f5a623';ctx.fillText('+ HPF + HF',(pad.l+60*dpr),pad.t+14*dpr);
 }
 // ── Controls: slider + number box, reset, presets ─────────────
-const CTRL_DEC={gain:1,gainL:1,gainR:1,t1:0,t2:0,t3:0,hpf:0,hpfQ:2};
-const CTRL_DEF={gain:10,gainL:10,gainR:10,t1:3180,t2:318,t3:75,hpf:150,hpfQ:0.7};
+const CTRL_DEC={gain:1,gainL:1,gainR:1,t1:0,t2:0,t3:0,hpf:0,hpfQ:2,hfF:0,hfG:1};
+const CTRL_DEF={gain:10,gainL:10,gainR:10,t1:3180,t2:318,t3:75,hpf:150,hpfQ:0.7,hfF:6000,hfG:0};
 function fmtV(id,v){return String(parseFloat(v.toFixed(CTRL_DEC[id])));}
 function applyCtrl(id){
   const v=parseFloat(document.getElementById(id).value);
   if(id==='gain'||id==='gainL'||id==='gainR'){ updateGains(); }
+  else if(id==='hfF'){ if(hfNode)hfNode.frequency.value=v; drawCurve(); }
+  else if(id==='hfG'){ if(hfNode)hfNode.gain.value=v; drawCurve(); }
   else if(id==='hpf'){ if(hpfNode)hpfNode.frequency.value=v; drawCurve(); }
   else if(id==='hpfQ'){
     if(hpfNode){
@@ -637,6 +658,7 @@ Object.keys(CTRL_DEC).forEach(id=>{
   nb.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nb.blur();}});
 });
 document.getElementById('btnResetHpf').addEventListener('click',()=>{setCtrl('hpf',CTRL_DEF.hpf);setCtrl('hpfQ',CTRL_DEF.hpfQ);});
+document.getElementById('btnResetHf').addEventListener('click',()=>{setCtrl('hfF',CTRL_DEF.hfF);setCtrl('hfG',CTRL_DEF.hfG);});
 document.getElementById('btnReset').addEventListener('click',()=>{['t1','t2','t3','gain','gainL','gainR'].forEach(id=>setCtrl(id,CTRL_DEF[id]));});
 
 // Presets (localStorage; every access wrapped in try/catch)
@@ -666,7 +688,7 @@ document.getElementById('btnPresetSave').addEventListener('click',()=>{
 document.getElementById('btnPresetLoad').addEventListener('click',()=>{
   const name=document.getElementById('presetSel').value,d=loadPresets()[name];
   if(!d){presetMsg('Nothing to load.','呼び出すプリセットがありません。');return;}
-  Object.keys(CTRL_DEC).forEach(id=>{if(typeof d[id]==='number')setCtrl(id,d[id],false);});
+  Object.keys(CTRL_DEC).forEach(id=>{setCtrl(id,typeof d[id]==='number'?d[id]:CTRL_DEF[id],false);});
   document.getElementById('normOn').checked=d.norm!==false;
   document.getElementById('presetName').value=name;
   updateGains(); drawCurve();
