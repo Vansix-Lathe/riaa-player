@@ -55,6 +55,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;bac
 .slider-row input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:rgba(255,255,255,0.15);}
 .slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--accent);}
 .slider-row .val{font-size:12px;font-weight:600;min-width:48px;text-align:right;}
+.slider-row .numbox{width:76px;min-width:76px;text-align:right;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:5px 6px;font-size:16px;font-weight:600;-moz-appearance:textfield;}
+.slider-row .numbox:focus{outline:none;border-color:var(--accent);}
+.preset-row{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+.preset-row input[type=text],.preset-row select{flex:1;min-width:0;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px;font-size:16px;}
+.preset-row .btn{flex:none;padding:8px 14px;font-size:13px;}
+.preset-msg{font-size:11px;color:var(--sub);min-height:14px;}
 .resetbtn{width:100%;background:transparent;border:1px solid var(--border);border-radius:10px;padding:8px;font-size:12px;color:var(--sub);cursor:pointer;margin-top:4px;}
 canvas{width:100%;display:block;border-radius:10px;background:rgba(255,255,255,0.03);}
 .hint{font-size:11px;color:var(--sub);margin-top:8px;line-height:1.6;}
@@ -96,34 +102,44 @@ canvas{width:100%;display:block;border-radius:10px;background:rgba(255,255,255,0
   </div>
   <div class="card">
     <p class="sec" data-en="Inverse RIAA Parameters" data-jp="逆RIAAパラメータ" style="margin-bottom:12px;">Inverse RIAA Parameters</p>
-    <div class="slider-row"><label data-en="Volume" data-jp="音量">Volume</label><input type="range" id="gain" min="0" max="20" step="1" value="10"><span class="val" id="gainVal">10</span></div>
+    <div class="slider-row"><label data-en="Volume" data-jp="音量">Volume</label><input type="range" id="gain" min="0" max="20" step="0.5" value="10"><input type="number" class="val numbox" id="gainVal" data-for="gain" min="0" max="20" step="0.5" inputmode="decimal"></div>
     <div style="display:flex;align-items:center;gap:8px;margin:-4px 0 10px;font-size:12px;color:var(--muted,#8a93a3);"><input type="checkbox" id="normOn" checked><label for="normOn" data-en="Level normalize (match loudness across tracks)" data-jp="音量を揃える（曲ごとの音量差を自動補正）">Level normalize (match loudness across tracks)</label><span id="normVal"></span></div>
-    <div class="slider-row"><label>T1 (3180µs)</label><input type="range" id="t1" min="2000" max="4000" step="10" value="3180"><span class="val" id="t1Val">3180</span></div>
-    <div class="slider-row"><label>T2 (318µs)</label><input type="range" id="t2" min="250" max="400" step="1" value="318"><span class="val" id="t2Val">318</span></div>
-    <div class="slider-row"><label>T3 (75µs)</label><input type="range" id="t3" min="50" max="120" step="1" value="75"><span class="val" id="t3Val">75</span></div>
+    <div class="slider-row"><label data-en="Volume L" data-jp="音量 L">Volume L</label><input type="range" id="gainL" min="0" max="20" step="0.5" value="10"><input type="number" class="val numbox" id="gainLVal" data-for="gainL" min="0" max="20" step="0.5" inputmode="decimal"></div>
+    <div class="slider-row"><label data-en="Volume R" data-jp="音量 R">Volume R</label><input type="range" id="gainR" min="0" max="20" step="0.5" value="10"><input type="number" class="val numbox" id="gainRVal" data-for="gainR" min="0" max="20" step="0.5" inputmode="decimal"></div>
+    <p class="clip-note" style="margin:-4px 0 12px;" data-en="Master Volume sets both channels. L / R adjust each channel on top of it (10 = no change, 1 step = 1 dB)." data-jp="「音量」は左右共通。L / R は各チャンネルを個別に微調整（10＝変化なし、1目盛り＝1dB）。">Master Volume sets both channels. L / R adjust each channel on top of it (10 = no change, 1 step = 1 dB).</p>
+    <div class="slider-row"><label>T1 (3180µs)</label><input type="range" id="t1" min="2000" max="4000" step="1" value="3180"><input type="number" class="val numbox" id="t1Val" data-for="t1" min="2000" max="4000" step="1" inputmode="decimal"></div>
+    <div class="slider-row"><label>T2 (318µs)</label><input type="range" id="t2" min="250" max="400" step="1" value="318"><input type="number" class="val numbox" id="t2Val" data-for="t2" min="250" max="400" step="1" inputmode="decimal"></div>
+    <div class="slider-row"><label>T3 (75µs)</label><input type="range" id="t3" min="50" max="120" step="1" value="75"><input type="number" class="val numbox" id="t3Val" data-for="t3" min="50" max="120" step="1" inputmode="decimal"></div>
     <button class="resetbtn" id="btnReset" data-en="Reset to Standard Values" data-jp="標準値にリセット">Reset to Standard Values</button>
   </div>
   <div class="card">
     <p class="sec" data-en="High-Pass Filter" data-jp="ハイパスフィルター" style="margin-bottom:10px;">High-Pass Filter</p>
     <div class="slider-row">
-      <label data-en="HPF Cutoff" data-jp="カットオフ">HPF Cutoff</label>
+      <label data-en="HPF Cutoff (Hz)" data-jp="カットオフ(Hz)">HPF Cutoff (Hz)</label>
       <input type="range" id="hpf" min="20" max="300" step="1" value="150">
-      <span class="val" id="hpfVal">150 Hz</span>
+      <input type="number" class="val numbox" id="hpfVal" data-for="hpf" min="20" max="300" step="1" inputmode="decimal">
     </div>
     <div class="slider-row">
       <label data-en="HPF Q" data-jp="Q値">HPF Q</label>
-      <input type="range" id="hpfQ" min="0.1" max="1.3" step="0.1" value="0.7">
-      <span class="val" id="hpfQVal">0.7</span>
+      <input type="range" id="hpfQ" min="0.1" max="1.3" step="0.05" value="0.7">
+      <input type="number" class="val numbox" id="hpfQVal" data-for="hpfQ" min="0.1" max="1.3" step="0.05" inputmode="decimal">
     </div>
     <p class="clip-note" data-en="Cuts frequencies below cutoff. Set to exciter's lower limit (150Hz) to prevent over-vibration." data-jp="カットオフ以下の周波数をカット。エキサイター下限（150Hz）に合わせて過振動を防ぐ。">Cuts frequencies below cutoff. Set to exciter's lower limit (150Hz) to prevent over-vibration.</p>
     <button class="resetbtn" id="btnResetHpf" data-en="Reset HPF" data-jp="HPFリセット">Reset HPF</button>
+  </div>
+  <div class="card">
+    <p class="sec" data-en="Presets" data-jp="プリセット" style="margin-bottom:10px;">Presets</p>
+    <div class="preset-row"><input type="text" id="presetName" placeholder="Name / 名前" maxlength="40" autocomplete="off"><button class="btn" id="btnPresetSave" data-en="Save" data-jp="保存">Save</button></div>
+    <div class="preset-row"><select id="presetSel"></select><button class="btn" id="btnPresetLoad" data-en="Load" data-jp="呼出">Load</button><button class="btn" id="btnPresetDel" data-en="Delete" data-jp="削除">Delete</button></div>
+    <div class="preset-msg" id="presetMsg"></div>
+    <p class="clip-note" data-en="Saves Volume (master / L / R), level normalize, T1–T3 and HPF. Stored in this browser on this device." data-jp="音量（共通/L/R）・音量自動補正・T1〜T3・HPF を保存します。この端末のこのブラウザ内に保存されます。">Saves Volume (master / L / R), level normalize, T1–T3 and HPF. Stored in this browser on this device.</p>
   </div>
   <div class="card">
     <p class="sec" data-en="RIAA Curve" data-jp="RIAAカーブ表示" style="margin-bottom:8px;">RIAA Curve</p>
     <canvas id="curve" height="200"></canvas>
   </div>
   <p class="hint" data-en="Standard inverse RIAA (T1=3180µs / T2=318µs / T3=75µs) applied via Web Audio API IIR filter. Vansix exciter prototype validation tool." data-jp="標準RIAA逆カーブをリアルタイム適用。Vansixエキサイタープロトタイプ検証用。">Standard inverse RIAA applied via Web Audio API IIR filter. Vansix exciter prototype validation tool.</p>
-  <p class="hint" style="text-align:center;opacity:.55;">Build v37</p>
+  <p class="hint" style="text-align:center;opacity:.55;">Build v38</p>
 </div>
 <script>
 // ── i18n ──────────────────────────────────────────────────────
@@ -189,6 +205,7 @@ let audioCtx=null;
 let audioBuffer=null;    // Decoded PCM — tied to current audioCtx on iOS
 let fileBuffer=null;     // Original ArrayBuffer — survives AudioContext recreation
 let fileName='';
+let gainLNode=null,gainRNode=null,chSplit=null,chMerge=null;
 let srcNode=null,gainNode=null,iirNode=null,hpfNode=null,limiterNode=null,splitter=null,anlL=null,anlR=null;
 
 // ── Keep screen on while playing ──
@@ -431,6 +448,13 @@ function normDb(buf){
   }
   return buf._normDb;
 }
+function trimGain(v){return Math.pow(10,(v-10)/20);}
+function updateGains(){
+  const g=parseFloat(document.getElementById('gain').value),l=parseFloat(document.getElementById('gainL').value),r=parseFloat(document.getElementById('gainR').value);
+  if(gainNode) gainNode.gain.value=volGain(g); else volGain(g);
+  if(gainLNode) gainLNode.gain.value=trimGain(l);
+  if(gainRNode) gainRNode.gain.value=trimGain(r);
+}
 function volGain(v){
   const nd=normDb(audioBuffer);
   const el=document.getElementById('normVal');
@@ -438,8 +462,7 @@ function volGain(v){
   return Math.pow(10,((v-10)+nd)/20);
 }
 document.getElementById('normOn').addEventListener('change',function(){
-  if(gainNode) gainNode.gain.value=volGain(parseFloat(document.getElementById('gain').value));
-  else volGain(10);
+  updateGains();
 });
 
 // ── Playback engine ────────────────────────────────────────────
@@ -454,6 +477,11 @@ function doPlay(fromPos){
   hpfNode=audioCtx.createBiquadFilter();
   hpfNode.type='highpass'; hpfNode.frequency.value=p.hpf; hpfNode.Q.value=p.hpfQ;
   gainNode=audioCtx.createGain(); gainNode.gain.value=volGain(p.gain);
+  // force 2ch so mono sources are upmixed to L=R before the per-channel trims
+  gainNode.channelCount=2; gainNode.channelCountMode='explicit'; gainNode.channelInterpretation='speakers';
+  chSplit=audioCtx.createChannelSplitter(2); chMerge=audioCtx.createChannelMerger(2);
+  gainLNode=audioCtx.createGain(); gainLNode.gain.value=trimGain(p.gainL);
+  gainRNode=audioCtx.createGain(); gainRNode.gain.value=trimGain(p.gainR);
   // Limiter: hardcoded threshold, not user-adjustable
   limiterNode=audioCtx.createDynamicsCompressor();
   limiterNode.threshold.value=LIMITER_THRESHOLD; // -6dBFS
@@ -467,7 +495,10 @@ function doPlay(fromPos){
   srcNode=audioCtx.createBufferSource(); srcNode.buffer=audioBuffer;
   srcNode.connect(iirNode);
   iirNode.connect(hpfNode); hpfNode.connect(gainNode);
-  gainNode.connect(limiterNode);
+  gainNode.connect(chSplit);
+  chSplit.connect(gainLNode,0); chSplit.connect(gainRNode,1);
+  gainLNode.connect(chMerge,0,0); gainRNode.connect(chMerge,0,1);
+  chMerge.connect(limiterNode);
   // Main output: stereo preserved, straight from limiter to speakers
   limiterNode.connect(audioCtx.destination);
   // Metering branch (analysis only): never feeds the output
@@ -535,7 +566,7 @@ function updateVU(){
 function loop(){if(!isPlaying)return;if(!isSeeking&&audioBuffer)updateSeekUI(Math.min(currentPos()/audioBuffer.duration,1));updateVU();animId=requestAnimationFrame(loop);}
 
 // ── RIAA curve ────────────────────────────────────────────────
-function getParams(){return{gain:parseFloat(document.getElementById('gain').value),t1:parseFloat(document.getElementById('t1').value)*1e-6,t2:parseFloat(document.getElementById('t2').value)*1e-6,t3:parseFloat(document.getElementById('t3').value)*1e-6,hpf:parseFloat(document.getElementById('hpf').value),hpfQ:parseFloat(document.getElementById('hpfQ').value)};}
+function getParams(){return{gain:parseFloat(document.getElementById('gain').value),gainL:parseFloat(document.getElementById('gainL').value),gainR:parseFloat(document.getElementById('gainR').value),t1:parseFloat(document.getElementById('t1').value)*1e-6,t2:parseFloat(document.getElementById('t2').value)*1e-6,t3:parseFloat(document.getElementById('t3').value)*1e-6,hpf:parseFloat(document.getElementById('hpf').value),hpfQ:parseFloat(document.getElementById('hpfQ').value)};}
 function buildCoeffs(t1,t2,t3,sr){const k=2*sr,w1=2*Math.PI/t1,w2=2*Math.PI/t2,w3=2*Math.PI/t3,b0=(k+w1)*(k+w3),b1=(-(k+w1)*(k-w3)-(k-w1)*(k+w3)),b2=(k-w1)*(k-w3),a0=(k+w2)*(k+w3),a1=(-(k+w2)*(k-w3)-(k-w2)*(k+w3)),a2=(k-w2)*(k-w3);return{ff:[b0/a0,b1/a0,b2/a0],fb:[1,a1/a0,a2/a0]};}
 function drawCurve(){
   const p=getParams(),cv=document.getElementById('curve'),dpr=window.devicePixelRatio||1;
@@ -566,23 +597,91 @@ function drawCurve(){
   ctx.fillStyle='#4a9eff';ctx.fillText('Inv.RIAA',pad.l+4*dpr,pad.t+14*dpr);
   ctx.fillStyle='#f5a623';ctx.fillText('+ HPF',(pad.l+60*dpr),pad.t+14*dpr);
 }
-['t1','t2','t3'].forEach(id=>{document.getElementById(id).addEventListener('input',function(){document.getElementById(id+'Val').textContent=this.value;drawCurve();});});
-document.getElementById('gain').addEventListener('input',function(){document.getElementById('gainVal').textContent=this.value;if(gainNode)gainNode.gain.value=volGain(parseFloat(this.value));});
-document.getElementById('hpf').addEventListener('input',function(){document.getElementById('hpfVal').textContent=this.value+' Hz';if(hpfNode)hpfNode.frequency.value=parseFloat(this.value);drawCurve();});
-document.getElementById('hpfQ').addEventListener('input',function(){
-  document.getElementById('hpfQVal').textContent=parseFloat(this.value).toFixed(1);
-  if(hpfNode){
-    hpfNode.Q.value=parseFloat(this.value);
-    // iOS workaround: BiquadFilterNode doesn't recalculate coefficients on Q change alone
-    // Nudge frequency by 0.001Hz to force recalculation (inaudible)
-    const f=hpfNode.frequency.value;
-    hpfNode.frequency.value=f+0.001;
-    hpfNode.frequency.value=f;
-  }
-  drawCurve();
+// ── Controls: slider + number box, reset, presets ─────────────
+const CTRL_DEC={gain:1,gainL:1,gainR:1,t1:0,t2:0,t3:0,hpf:0,hpfQ:2};
+const CTRL_DEF={gain:10,gainL:10,gainR:10,t1:3180,t2:318,t3:75,hpf:150,hpfQ:0.7};
+function fmtV(id,v){return String(parseFloat(v.toFixed(CTRL_DEC[id])));}
+function applyCtrl(id){
+  const v=parseFloat(document.getElementById(id).value);
+  if(id==='gain'||id==='gainL'||id==='gainR'){ updateGains(); }
+  else if(id==='hpf'){ if(hpfNode)hpfNode.frequency.value=v; drawCurve(); }
+  else if(id==='hpfQ'){
+    if(hpfNode){
+      hpfNode.Q.value=v;
+      // iOS workaround: BiquadFilterNode doesn't recalculate coefficients on Q change alone
+      // Nudge frequency by 0.001Hz to force recalculation (inaudible)
+      const f=hpfNode.frequency.value;
+      hpfNode.frequency.value=f+0.001;
+      hpfNode.frequency.value=f;
+    }
+    drawCurve();
+  } else { drawCurve(); }
+}
+function setCtrl(id,v,apply){
+  const el=document.getElementById(id),nb=document.getElementById(id+'Val');
+  const mn=parseFloat(el.min),mx=parseFloat(el.max);
+  v=Math.max(mn,Math.min(mx,v));
+  el.value=v;                       // range snaps to its step
+  nb.value=fmtV(id,parseFloat(el.value));
+  if(apply!==false) applyCtrl(id);
+}
+Object.keys(CTRL_DEC).forEach(id=>{
+  const el=document.getElementById(id),nb=document.getElementById(id+'Val');
+  nb.value=fmtV(id,parseFloat(el.value));
+  el.addEventListener('input',()=>{nb.value=fmtV(id,parseFloat(el.value));applyCtrl(id);});
+  nb.addEventListener('change',()=>{
+    const v=parseFloat(nb.value);
+    if(isNaN(v)){nb.value=fmtV(id,parseFloat(el.value));return;}
+    setCtrl(id,v);
+  });
+  nb.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nb.blur();}});
 });
-document.getElementById('btnResetHpf').addEventListener('click',()=>{document.getElementById('hpf').value=150;document.getElementById('hpfVal').textContent='150 Hz';document.getElementById('hpfQ').value=0.7;document.getElementById('hpfQVal').textContent='0.7';if(hpfNode){hpfNode.frequency.value=150;hpfNode.Q.value=0.7;}drawCurve();});
-document.getElementById('btnReset').addEventListener('click',()=>{document.getElementById('t1').value=3180;document.getElementById('t1Val').textContent='3180';document.getElementById('t2').value=318;document.getElementById('t2Val').textContent='318';document.getElementById('t3').value=75;document.getElementById('t3Val').textContent='75';document.getElementById('gain').value=10;document.getElementById('gainVal').textContent='10';if(gainNode)gainNode.gain.value=volGain(10);drawCurve();});
+document.getElementById('btnResetHpf').addEventListener('click',()=>{setCtrl('hpf',CTRL_DEF.hpf);setCtrl('hpfQ',CTRL_DEF.hpfQ);});
+document.getElementById('btnReset').addEventListener('click',()=>{['t1','t2','t3','gain','gainL','gainR'].forEach(id=>setCtrl(id,CTRL_DEF[id]));});
+
+// Presets (localStorage; every access wrapped in try/catch)
+const PRESET_KEY='riaa-presets';
+function loadPresets(){try{const o=JSON.parse(localStorage.getItem(PRESET_KEY)||'{}');return(o&&typeof o==='object')?o:{};}catch(e){return{};}}
+function storePresets(o){try{localStorage.setItem(PRESET_KEY,JSON.stringify(o));return true;}catch(e){return false;}}
+function presetMsg(en,jp){document.getElementById('presetMsg').textContent=lang==='jp'?jp:en;}
+function refreshPresets(sel){
+  const o=loadPresets(),s=document.getElementById('presetSel');
+  s.innerHTML='';
+  const names=Object.keys(o);
+  if(!names.length){const op=document.createElement('option');op.value='';op.textContent=lang==='jp'?'（保存なし）':'(none saved)';s.appendChild(op);return;}
+  names.forEach(n=>{const op=document.createElement('option');op.value=n;op.textContent=n;s.appendChild(op);});
+  if(sel&&o[sel]) s.value=sel;
+}
+document.getElementById('btnPresetSave').addEventListener('click',()=>{
+  const name=document.getElementById('presetName').value.trim();
+  if(!name){presetMsg('Enter a name first.','名前を入力してください。');return;}
+  const o=loadPresets(),existed=!!o[name];
+  const d={};Object.keys(CTRL_DEC).forEach(id=>{d[id]=parseFloat(document.getElementById(id).value);});
+  d.norm=document.getElementById('normOn').checked;
+  o[name]=d;
+  if(!storePresets(o)){presetMsg('Could not save (storage unavailable).','保存できませんでした（ストレージ使用不可）。');return;}
+  refreshPresets(name);
+  presetMsg(existed?'Overwritten: '+name:'Saved: '+name,existed?'上書き保存しました：'+name:'保存しました：'+name);
+});
+document.getElementById('btnPresetLoad').addEventListener('click',()=>{
+  const name=document.getElementById('presetSel').value,d=loadPresets()[name];
+  if(!d){presetMsg('Nothing to load.','呼び出すプリセットがありません。');return;}
+  Object.keys(CTRL_DEC).forEach(id=>{if(typeof d[id]==='number')setCtrl(id,d[id],false);});
+  document.getElementById('normOn').checked=d.norm!==false;
+  document.getElementById('presetName').value=name;
+  updateGains(); drawCurve();
+  // T1–T3 are read when playback starts, so restart in place to apply them
+  if(isPlaying&&audioBuffer) doPlay(currentPos());
+  presetMsg('Loaded: '+name,'呼び出しました：'+name);
+});
+document.getElementById('btnPresetDel').addEventListener('click',()=>{
+  const name=document.getElementById('presetSel').value,o=loadPresets();
+  if(!o[name]){presetMsg('Nothing to delete.','削除するプリセットがありません。');return;}
+  delete o[name]; storePresets(o); refreshPresets();
+  presetMsg('Deleted: '+name,'削除しました：'+name);
+});
+document.getElementById('presetSel').addEventListener('change',e=>{if(e.target.value)document.getElementById('presetName').value=e.target.value;});
+refreshPresets();
 
 // ── Startup: restore file from IndexedDB ──────────────────────
 window.addEventListener('load',async()=>{
