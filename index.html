@@ -61,6 +61,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;bac
 .preset-row input[type=text],.preset-row select{flex:1;min-width:0;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px;font-size:16px;}
 .preset-row .btn{flex:none;padding:8px 14px;font-size:13px;}
 .preset-msg{font-size:11px;color:var(--sub);min-height:14px;}
+.eq-grid{display:grid;grid-template-columns:22px 1fr 1fr 1fr;gap:6px 8px;align-items:center;margin-bottom:8px;}
+.eq-grid .h{font-size:11px;color:var(--sub);text-align:center;}
+.eq-grid .n{font-size:12px;color:var(--sub);text-align:center;}
+.eq-grid input{width:100%;min-width:0;box-sizing:border-box;text-align:right;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:6px;font-size:16px;font-weight:600;}
+.eq-grid input:focus{outline:none;border-color:var(--accent);}
 .resetbtn{width:100%;background:transparent;border:1px solid var(--border);border-radius:10px;padding:8px;font-size:12px;color:var(--sub);cursor:pointer;margin-top:4px;}
 canvas{width:100%;display:block;border-radius:10px;background:rgba(255,255,255,0.03);}
 .hint{font-size:11px;color:var(--sub);margin-top:8px;line-height:1.6;}
@@ -107,6 +112,8 @@ canvas{width:100%;display:block;border-radius:10px;background:rgba(255,255,255,0
     <div class="slider-row"><label data-en="Volume L" data-jp="音量 L">Volume L</label><input type="range" id="gainL" min="0" max="20" step="0.5" value="10"><input type="number" class="val numbox" id="gainLVal" data-for="gainL" min="0" max="20" step="0.5" inputmode="decimal"></div>
     <div class="slider-row"><label data-en="Volume R" data-jp="音量 R">Volume R</label><input type="range" id="gainR" min="0" max="20" step="0.5" value="10"><input type="number" class="val numbox" id="gainRVal" data-for="gainR" min="0" max="20" step="0.5" inputmode="decimal"></div>
     <p class="clip-note" style="margin:-4px 0 12px;" data-en="Master Volume sets both channels. L / R adjust each channel on top of it (10 = no change, 1 step = 1 dB)." data-jp="「音量」は左右共通。L / R は各チャンネルを個別に微調整（10＝変化なし、1目盛り＝1dB）。">Master Volume sets both channels. L / R adjust each channel on top of it (10 = no change, 1 step = 1 dB).</p>
+    <div class="slider-row"><label data-en="Speed (%)" data-jp="速度(%)">Speed (%)</label><input type="range" id="speed" min="90" max="110" step="0.1" value="100"><input type="number" class="val numbox" id="speedVal" data-for="speed" min="90" max="110" step="0.1" inputmode="decimal"></div>
+    <p class="clip-note" style="margin:-4px 0 12px;" data-en="Speed trim (changes pitch too). 100 = off. If the lathe runs 4.4% slow while cutting, set 95.8 so the record plays at the right pitch." data-jp="再生速度トリム（ピッチも変わります）。100＝オフ。カット中に旋盤が4.4%遅くなる場合は 95.8 にすると、盤を再生したときにピッチが合います。">Speed trim (changes pitch too). 100 = off. If the lathe runs 4.4% slow while cutting, set 95.8 so the record plays at the right pitch.</p>
     <div class="slider-row"><label>T1 (3180µs)</label><input type="range" id="t1" min="2000" max="4000" step="1" value="3180"><input type="number" class="val numbox" id="t1Val" data-for="t1" min="2000" max="4000" step="1" inputmode="decimal"></div>
     <div class="slider-row"><label>T2 (318µs)</label><input type="range" id="t2" min="250" max="400" step="1" value="318"><input type="number" class="val numbox" id="t2Val" data-for="t2" min="250" max="400" step="1" inputmode="decimal"></div>
     <div class="slider-row"><label>T3 (75µs)</label><input type="range" id="t3" min="50" max="120" step="1" value="75"><input type="number" class="val numbox" id="t3Val" data-for="t3" min="50" max="120" step="1" inputmode="decimal"></div>
@@ -139,6 +146,14 @@ canvas{width:100%;display:block;border-radius:10px;background:rgba(255,255,255,0
     <canvas id="curve" height="200"></canvas>
   </div>
   <div class="card">
+    <p class="sec" data-en="Head EQ (cutter head compensation)" data-jp="ヘッドEQ（カッターヘッド補正）" style="margin-bottom:10px;">Head EQ (cutter head compensation)</p>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;"><input type="checkbox" id="eqOn" checked><label for="eqOn" data-en="Enable" data-jp="有効">Enable</label></div>
+    <div class="eq-grid"><span></span><span class="h" data-en="Freq (Hz)" data-jp="周波数(Hz)">Freq (Hz)</span><span class="h" data-en="Gain (dB)" data-jp="ゲイン(dB)">Gain (dB)</span><span class="h">Q</span><span class="n">1</span><input type="number" id="eqF1" min="20" max="20000" step="1" inputmode="decimal"><input type="number" id="eqG1" min="-30" max="15" step="0.1" inputmode="decimal"><input type="number" id="eqQ1" min="0.3" max="10" step="0.1" inputmode="decimal"><span class="n">2</span><input type="number" id="eqF2" min="20" max="20000" step="1" inputmode="decimal"><input type="number" id="eqG2" min="-30" max="15" step="0.1" inputmode="decimal"><input type="number" id="eqQ2" min="0.3" max="10" step="0.1" inputmode="decimal"><span class="n">3</span><input type="number" id="eqF3" min="20" max="20000" step="1" inputmode="decimal"><input type="number" id="eqG3" min="-30" max="15" step="0.1" inputmode="decimal"><input type="number" id="eqQ3" min="0.3" max="10" step="0.1" inputmode="decimal"><span class="n">4</span><input type="number" id="eqF4" min="20" max="20000" step="1" inputmode="decimal"><input type="number" id="eqG4" min="-30" max="15" step="0.1" inputmode="decimal"><input type="number" id="eqQ4" min="0.3" max="10" step="0.1" inputmode="decimal"><span class="n">5</span><input type="number" id="eqF5" min="20" max="20000" step="1" inputmode="decimal"><input type="number" id="eqG5" min="-30" max="15" step="0.1" inputmode="decimal"><input type="number" id="eqQ5" min="0.3" max="10" step="0.1" inputmode="decimal"><span class="n">6</span><input type="number" id="eqF6" min="20" max="20000" step="1" inputmode="decimal"><input type="number" id="eqG6" min="-30" max="15" step="0.1" inputmode="decimal"><input type="number" id="eqQ6" min="0.3" max="10" step="0.1" inputmode="decimal"></div>
+    <p class="clip-note" data-en="6-band parametric EQ (peaking) that cancels the cutter head's measured response (QY30-Z4 prototype, PVC 7in, 2026-12-11 test: resonance near 317 Hz, high-frequency roll-off). Boost is capped at +12 dB. Re-measure after changes." data-jp="カッターヘッドの実測特性（QY30-Z4試作・PVC7インチ・2026-12-11テスト：317Hz付近の共振と高域低下）を打ち消す6バンドのパラメトリックEQ。ブーストは+12dBまで。変更したら再測定してください。">6-band parametric EQ (peaking) that cancels the cutter head's measured response (QY30-Z4 prototype, PVC 7in, 2026-12-11 test: resonance near 317 Hz, high-frequency roll-off). Boost is capped at +12 dB. Re-measure after changes.</p>
+    <button class="resetbtn" id="btnResetEq" data-en="Reset to measured values" data-jp="実測ベースの標準値に戻す">Reset to measured values</button>
+    <button class="resetbtn" id="btnFlatEq" data-en="Set all gains to 0 dB (flat)" data-jp="全ゲインを0dBにする（フラット）">Set all gains to 0 dB (flat)</button>
+  </div>
+  <div class="card">
     <p class="sec" data-en="Presets" data-jp="プリセット" style="margin-bottom:10px;">Presets</p>
     <div class="preset-row"><input type="text" id="presetName" placeholder="Name / 名前" maxlength="40" autocomplete="off"><button class="btn" id="btnPresetSave" data-en="Save" data-jp="保存">Save</button></div>
     <div class="preset-row"><select id="presetSel"></select><button class="btn" id="btnPresetLoad" data-en="Load" data-jp="呼出">Load</button><button class="btn" id="btnPresetDel" data-en="Delete" data-jp="削除">Delete</button></div>
@@ -146,7 +161,7 @@ canvas{width:100%;display:block;border-radius:10px;background:rgba(255,255,255,0
     <p class="clip-note" data-en="Saves Volume (master / L / R), level normalize, T1–T3, HPF and High Boost. Stored in this browser on this device." data-jp="音量（共通/L/R）・音量自動補正・T1〜T3・HPF・高域ブースト を保存します。この端末のこのブラウザ内に保存されます。">Saves Volume (master / L / R), level normalize, T1–T3, HPF and High Boost. Stored in this browser on this device.</p>
   </div>
   <p class="hint" data-en="Standard inverse RIAA (T1=3180µs / T2=318µs / T3=75µs) applied via Web Audio API IIR filter. Vansix exciter prototype validation tool." data-jp="標準RIAA逆カーブをリアルタイム適用。Vansixエキサイタープロトタイプ検証用。">Standard inverse RIAA applied via Web Audio API IIR filter. Vansix exciter prototype validation tool.</p>
-  <p class="hint" style="text-align:center;opacity:.55;">Build v42</p>
+  <p class="hint" style="text-align:center;opacity:.55;">Build v44</p>
 </div>
 <script>
 // ── i18n ──────────────────────────────────────────────────────
@@ -213,7 +228,7 @@ let audioBuffer=null;    // Decoded PCM — tied to current audioCtx on iOS
 let fileBuffer=null;     // Original ArrayBuffer — survives AudioContext recreation
 let fileName='';
 let gainLNode=null,gainRNode=null,chSplit=null,chMerge=null;
-let hfNode=null;
+let hfNode=null,eqNodes=[];
 let srcNode=null,gainNode=null,iirNode=null,hpfNode=null,limiterNode=null,splitter=null,anlL=null,anlR=null;
 
 // ── Keep screen on while playing ──
@@ -318,12 +333,13 @@ function setupMediaSessionHandlers(){
 // Limiter threshold: hardcoded protection limit (not user-adjustable)
 const LIMITER_THRESHOLD=-6; // dBFS
 
+let playRate=1;
 let isPlaying=false,startTime=0,pausePos=0,animId=null,playGen=0;
 let isSeeking=false;
 
 const seekInput=document.getElementById('seekInput');
 
-function currentPos(){return isPlaying&&audioCtx?audioCtx.currentTime-startTime:pausePos;}
+function currentPos(){return isPlaying&&audioCtx?(audioCtx.currentTime-startTime)*playRate:pausePos;}
 function fmtTime(s){s=Math.max(0,s||0);const m=Math.floor(s/60),sec=Math.floor(s%60);return m+':'+(sec<10?'0':'')+sec;}
 function setSt(t,c){const s=document.getElementById('status');s.textContent=t;s.className='badge'+(c?' '+c:'');}
 function syncPlayBtn(){document.getElementById('btnPlay').textContent=isPlaying?T[lang].pause:T[lang].play;}
@@ -440,6 +456,32 @@ function startFromGesture(){
 
 document.getElementById('btnStop').addEventListener('click',()=>doStop());
 
+// ── Head EQ (6 peaking bands) ──────────────────────────────────
+const EQ_DEF=[[153,-3.6,2.3],[314,-17.1,1.9],[387,-8.9,1.0],[1840,4.6,1.8],[3940,5.9,2.1],[7090,11.6,0.7]];
+function eqState(){
+  const on=document.getElementById('eqOn').checked,b=[];
+  for(let i=1;i<=6;i++){b.push([parseFloat(document.getElementById('eqF'+i).value),parseFloat(document.getElementById('eqG'+i).value),parseFloat(document.getElementById('eqQ'+i).value)]);}
+  return{on:on,b:b};
+}
+function setEqUi(st){
+  document.getElementById('eqOn').checked=st.on!==false;
+  for(let i=1;i<=6;i++){const v=st.b[i-1];document.getElementById('eqF'+i).value=v[0];document.getElementById('eqG'+i).value=v[1];document.getElementById('eqQ'+i).value=v[2];}
+}
+function peqDb(f,f0,g,Q){
+  if(!g) return 0;
+  const fs=48000,A=Math.pow(10,g/40),w0=2*Math.PI*f0/fs,al=Math.sin(w0)/(2*Q),cw=Math.cos(w0);
+  const b0=1+al*A,b1=-2*cw,b2=1-al*A,a0=1+al/A,a1=-2*cw,a2=1-al/A;
+  const w=2*Math.PI*f/fs,c1=Math.cos(w),s1=Math.sin(w),c2=Math.cos(2*w),s2=Math.sin(2*w);
+  const nr=b0+b1*c1+b2*c2,ni=-(b1*s1+b2*s2),dr=a0+a1*c1+a2*c2,di=-(a1*s1+a2*s2);
+  return 10*Math.log10((nr*nr+ni*ni)/(dr*dr+di*di));
+}
+function eqDb(f,eq){if(!eq||!eq.on)return 0;let s=0;eq.b.forEach(b=>{s+=peqDb(f,b[0],b[1],b[2]);});return s;}
+function applyEq(){
+  const st=eqState();
+  if(eqNodes.length) eqNodes.forEach((n,i)=>{n.frequency.value=st.b[i][0];n.Q.value=st.b[i][2];n.gain.value=st.on?st.b[i][1]:0;});
+  drawCurve();
+}
+
 // ── Loudness normalization ─────────────────────────────────────
 const BASE_DB=0; // slider 10 = 0 dB (the corrected inverse RIAA is already ~+10 dB louder at 1 kHz than before)
 const NORM_TARGET_DB=-18, NORM_MAX_DB=12; // target RMS (dBFS), max boost/cut
@@ -485,6 +527,7 @@ function doPlay(fromPos){
   iirNode=audioCtx.createIIRFilter(c.ff,c.fb);
   hpfNode=audioCtx.createBiquadFilter();
   hpfNode.type='highpass'; hpfNode.frequency.value=p.hpf; hpfNode.Q.value=p.hpfQ;
+  eqNodes=[];{const st=p.eq;for(let i=0;i<6;i++){const n=audioCtx.createBiquadFilter();n.type='peaking';n.frequency.value=st.b[i][0];n.Q.value=st.b[i][2];n.gain.value=st.on?st.b[i][1]:0;eqNodes.push(n);}}
   hfNode=audioCtx.createBiquadFilter(); hfNode.type='highshelf'; hfNode.frequency.value=p.hfF; hfNode.gain.value=p.hfG;
   gainNode=audioCtx.createGain(); gainNode.gain.value=volGain(p.gain);
   // force 2ch so mono sources are upmixed to L=R before the per-channel trims
@@ -504,7 +547,7 @@ function doPlay(fromPos){
   anlR=audioCtx.createAnalyser(); anlR.fftSize=2048;
   srcNode=audioCtx.createBufferSource(); srcNode.buffer=audioBuffer;
   srcNode.connect(iirNode);
-  iirNode.connect(hpfNode); hpfNode.connect(hfNode); hfNode.connect(gainNode);
+  iirNode.connect(hpfNode); let _prev=hpfNode; eqNodes.forEach(n=>{_prev.connect(n);_prev=n;}); _prev.connect(hfNode); hfNode.connect(gainNode);
   gainNode.connect(chSplit);
   chSplit.connect(gainLNode,0); chSplit.connect(gainRNode,1);
   gainLNode.connect(chMerge,0,0); gainRNode.connect(chMerge,0,1);
@@ -519,8 +562,9 @@ function doPlay(fromPos){
   anlL.connect(meterSink); anlR.connect(meterSink);
   meterSink.connect(audioCtx.destination);
   const safePos=Math.min(Math.max(fromPos||0,0),audioBuffer.duration-0.1);
+  playRate=p.speed/100; srcNode.playbackRate.value=playRate;
   srcNode.start(0,safePos);
-  startTime=audioCtx.currentTime-safePos;
+  startTime=audioCtx.currentTime-safePos/playRate;
   isPlaying=true; syncPlayBtn();
   updateMediaSession();
   document.getElementById('btnStop').disabled=false;
@@ -576,7 +620,7 @@ function updateVU(){
 function loop(){if(!isPlaying)return;if(!isSeeking&&audioBuffer)updateSeekUI(Math.min(currentPos()/audioBuffer.duration,1));updateVU();animId=requestAnimationFrame(loop);}
 
 // ── RIAA curve ────────────────────────────────────────────────
-function getParams(){return{hfF:parseFloat(document.getElementById('hfF').value),hfG:parseFloat(document.getElementById('hfG').value),gain:parseFloat(document.getElementById('gain').value),gainL:parseFloat(document.getElementById('gainL').value),gainR:parseFloat(document.getElementById('gainR').value),t1:parseFloat(document.getElementById('t1').value)*1e-6,t2:parseFloat(document.getElementById('t2').value)*1e-6,t3:parseFloat(document.getElementById('t3').value)*1e-6,hpf:parseFloat(document.getElementById('hpf').value),hpfQ:parseFloat(document.getElementById('hpfQ').value)};}
+function getParams(){return{speed:parseFloat(document.getElementById('speed').value),eq:eqState(),hfF:parseFloat(document.getElementById('hfF').value),hfG:parseFloat(document.getElementById('hfG').value),gain:parseFloat(document.getElementById('gain').value),gainL:parseFloat(document.getElementById('gainL').value),gainR:parseFloat(document.getElementById('gainR').value),t1:parseFloat(document.getElementById('t1').value)*1e-6,t2:parseFloat(document.getElementById('t2').value)*1e-6,t3:parseFloat(document.getElementById('t3').value)*1e-6,hpf:parseFloat(document.getElementById('hpf').value),hpfQ:parseFloat(document.getElementById('hpfQ').value)};}
 // ── Inverse RIAA (record pre-emphasis) digital design ────────────
 // Analog target: H(s)=(1+sT1)(1+sT3)/(1+sT2), normalised to 0 dB @ 1 kHz (IEC 60098 / RIAA record curve).
 // Realised as a 2nd-order IIR (zeros ~T1,T3, poles ~T2 + one ultrasonic pole). Starts from matched-z
@@ -624,7 +668,8 @@ function drawCurve(){
   const freqs=[];for(let i=0;i<300;i++)freqs.push(Math.pow(10,1.3+i*3.0/299));
   const refDb=riaaTargetDb(1000,p.t1,p.t2,p.t3);
   const gains=freqs.map(f=>riaaTargetDb(f,p.t1,p.t2,p.t3)-refDb); // 0 dB @ 1 kHz
-  const topG=Math.max.apply(null,gains)+Math.max(0,p.hfG)+3;
+  const eqMax=Math.max.apply(null,freqs.map(f=>eqDb(f,p.eq)));
+  const topG=Math.max.apply(null,gains)+Math.max(0,p.hfG)+Math.max(0,eqMax)+3;
   const minG=-30,maxG=Math.max(30,Math.ceil(topG/10)*10);
   function xP(f){return pad.l+(Math.log10(f)-1.3)/3.0*(W-pad.l-pad.r);}
   function yP(g){return pad.t+(1-(g-minG)/(maxG-minG))*(H-pad.t-pad.b);}
@@ -649,22 +694,25 @@ function drawCurve(){
     const nr=b0+b1*c1+b2*c2,ni=-(b1*s1+b2*s2),dr=a0+a1*c1+a2*c2,di=-(a1*s1+a2*s2);
     return 10*Math.log10((nr*nr+ni*ni)/(dr*dr+di*di));
   }
-  const combined=freqs.map((f,i)=>gains[i]+20*Math.log10(Math.max(hpfGain(f),1e-10))+shelfDb(f));
+  const combined=freqs.map((f,i)=>gains[i]+20*Math.log10(Math.max(hpfGain(f),1e-10))+eqDb(f,p.eq)+shelfDb(f));
   ctx.beginPath();ctx.strokeStyle='#f5a623';ctx.lineWidth=2*dpr;ctx.setLineDash([6*dpr,3*dpr]);
   freqs.forEach((f,i)=>{const x=xP(f),y=yP(combined[i]);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
   ctx.stroke();ctx.setLineDash([]);
   // Legend
   ctx.font=(10*dpr)+'px -apple-system';ctx.textAlign='left';
   ctx.fillStyle='#4a9eff';ctx.fillText('Inv.RIAA',pad.l+4*dpr,pad.t+14*dpr);
-  ctx.fillStyle='#f5a623';ctx.fillText('+ HPF + HF',(pad.l+60*dpr),pad.t+14*dpr);
+  ctx.fillStyle='#f5a623';ctx.fillText('+ HPF + EQ + HF',(pad.l+60*dpr),pad.t+14*dpr);
 }
 // ── Controls: slider + number box, reset, presets ─────────────
-const CTRL_DEC={gain:1,gainL:1,gainR:1,t1:0,t2:0,t3:0,hpf:0,hpfQ:2,hfF:0,hfG:1};
-const CTRL_DEF={gain:10,gainL:10,gainR:10,t1:3180,t2:318,t3:75,hpf:80,hpfQ:0.7,hfF:6000,hfG:0};
+const CTRL_DEC={speed:1,gain:1,gainL:1,gainR:1,t1:0,t2:0,t3:0,hpf:0,hpfQ:2,hfF:0,hfG:1};
+const CTRL_DEF={speed:100,gain:10,gainL:10,gainR:10,t1:3180,t2:318,t3:75,hpf:80,hpfQ:0.7,hfF:6000,hfG:0};
 function fmtV(id,v){return String(parseFloat(v.toFixed(CTRL_DEC[id])));}
 function applyCtrl(id){
   const v=parseFloat(document.getElementById(id).value);
   if(id==='gain'||id==='gainL'||id==='gainR'){ updateGains(); }
+  else if(id==='speed'){
+    if(isPlaying&&srcNode&&audioCtx){const pos=currentPos();playRate=v/100;srcNode.playbackRate.value=playRate;startTime=audioCtx.currentTime-pos/playRate;}
+  }
   else if(id==='hfF'){ if(hfNode)hfNode.frequency.value=v; drawCurve(); }
   else if(id==='hfG'){ if(hfNode)hfNode.gain.value=v; drawCurve(); }
   else if(id==='hpf'){ if(hpfNode)hpfNode.frequency.value=v; drawCurve(); }
@@ -700,6 +748,14 @@ Object.keys(CTRL_DEC).forEach(id=>{
   nb.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nb.blur();}});
 });
 document.getElementById('btnResetHpf').addEventListener('click',()=>{setCtrl('hpf',CTRL_DEF.hpf);setCtrl('hpfQ',CTRL_DEF.hpfQ);});
+setEqUi({on:true,b:EQ_DEF});
+document.getElementById('eqOn').addEventListener('change',applyEq);
+for(let i=1;i<=6;i++){['F','G','Q'].forEach((k,j)=>{const el=document.getElementById('eq'+k+i);el.addEventListener('change',()=>{
+  let v=parseFloat(el.value);const mn=parseFloat(el.min),mx=parseFloat(el.max);
+  if(isNaN(v))v=EQ_DEF[i-1][j];el.value=Math.max(mn,Math.min(mx,v));applyEq();});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur();}});});}
+document.getElementById('btnResetEq').addEventListener('click',()=>{setEqUi({on:true,b:EQ_DEF});applyEq();});
+document.getElementById('btnFlatEq').addEventListener('click',()=>{for(let i=1;i<=6;i++)document.getElementById('eqG'+i).value=0;applyEq();});
 document.getElementById('btnResetHf').addEventListener('click',()=>{setCtrl('hfF',CTRL_DEF.hfF);setCtrl('hfG',CTRL_DEF.hfG);});
 document.getElementById('btnReset').addEventListener('click',()=>{['t1','t2','t3','gain','gainL','gainR'].forEach(id=>setCtrl(id,CTRL_DEF[id]));});
 
@@ -722,6 +778,7 @@ document.getElementById('btnPresetSave').addEventListener('click',()=>{
   const o=loadPresets(),existed=!!o[name];
   const d={};Object.keys(CTRL_DEC).forEach(id=>{d[id]=parseFloat(document.getElementById(id).value);});
   d.norm=document.getElementById('normOn').checked;
+  d.eq=eqState();
   o[name]=d;
   if(!storePresets(o)){presetMsg('Could not save (storage unavailable).','保存できませんでした（ストレージ使用不可）。');return;}
   refreshPresets(name);
@@ -732,8 +789,9 @@ document.getElementById('btnPresetLoad').addEventListener('click',()=>{
   if(!d){presetMsg('Nothing to load.','呼び出すプリセットがありません。');return;}
   Object.keys(CTRL_DEC).forEach(id=>{setCtrl(id,typeof d[id]==='number'?d[id]:CTRL_DEF[id],false);});
   document.getElementById('normOn').checked=d.norm!==false;
+  if(d.eq&&Array.isArray(d.eq.b)&&d.eq.b.length===6) setEqUi(d.eq);
   document.getElementById('presetName').value=name;
-  updateGains(); drawCurve();
+  updateGains(); applyEq();
   // T1–T3 are read when playback starts, so restart in place to apply them
   if(isPlaying&&audioBuffer) doPlay(currentPos());
   presetMsg('Loaded: '+name,'呼び出しました：'+name);
